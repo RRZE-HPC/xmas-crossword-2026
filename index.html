@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NHR@FAU Christmas Crossword 2026</title>
+<style>
+:root {
+  --paper: #eef3f6;
+  --ink: #0d2f52;
+  --muted: #4d6378;
+  --line: #0d2f52;
+  --cell: #ffffff;
+  --shade: #c3c9cf;
+  --word: #cfeee3;
+  --active: #7fd3b6;
+  --accent: #0d8f6c;
+  --panel: #ffffff;
+  --focus: #0d8f6c;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1922;
+    --ink: #e4edf3;
+    --muted: #9fb2c2;
+    --line: #6f8698;
+    --cell: #172633;
+    --shade: #3d4a56;
+    --word: #1d4a3f;
+    --active: #2f8a6d;
+    --accent: #5fd0a8;
+    --panel: #142130;
+    --focus: #5fd0a8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1922; --ink: #e4edf3; --muted: #9fb2c2; --line: #6f8698; --cell: #172633;
+  --shade: #3d4a56; --word: #1d4a3f; --active: #2f8a6d; --accent: #5fd0a8; --panel: #142130;
+  --focus: #5fd0a8; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.wrap { max-width: 78rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+header { max-width: 46rem; margin-bottom: 1.5rem; }
+h1 {
+  font-size: clamp(1.9rem, 4.5vw, 3rem);
+  line-height: 1.05;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.01em;
+}
+.intro { margin: 0; color: var(--muted); max-width: 40rem; }
+.layout { display: grid; gap: 2rem; grid-template-columns: minmax(0, auto) minmax(18rem, 1fr); align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.board { min-width: 0; }
+.current {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--paper);
+  padding: 0.6rem 0;
+  min-height: 3.2rem;
+  font-size: 1.05rem;
+}
+.current b { color: var(--accent); margin-right: 0.4rem; }
+.gridscroll { overflow-x: auto; padding-bottom: 0.5rem; }
+.grid {
+  --size: clamp(1.45rem, 4.6vw, 2.35rem);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  grid-auto-rows: var(--size);
+  width: max-content;
+  padding: 2px 0 0 2px;
+}
+.cell { position: relative; }
+.cell input {
+  width: 100%; height: 100%;
+  margin: 0; padding: 0;
+  border: 1.5px solid var(--line);
+  margin-left: -1.5px; margin-top: -1.5px;
+  width: calc(100% + 1.5px); height: calc(100% + 1.5px);
+  background: var(--cell);
+  color: var(--ink);
+  font: 700 calc(var(--size) * 0.56)/1 "Atkinson Hyperlegible", system-ui, sans-serif;
+  text-align: center; text-transform: uppercase;
+  padding-top: calc(var(--size) * 0.14);
+  caret-color: transparent;
+  border-radius: 0;
+  -webkit-appearance: none; appearance: none;
+  cursor: pointer;
+}
+.cell.shade input { background: var(--shade); }
+.cell.inword input { background: var(--word); }
+.cell.shade.inword input { background: color-mix(in srgb, var(--word) 55%, var(--shade)); }
+.cell.active input { background: var(--active); }
+.cell input:focus { outline: none; }
+.cell .num {
+  position: absolute; top: 1px; left: 2px;
+  font-size: calc(var(--size) * 0.3); line-height: 1;
+  color: var(--muted); pointer-events: none; z-index: 1;
+}
+
+.meta { margin-top: 1.5rem; }
+.meta p { margin: 0 0 0.75rem; max-width: 40rem; }
+.hexes { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.hex {
+  width: 2.3rem; height: 2.6rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--shade);
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 1.15rem;
+  color: var(--ink);
+  transition: background-color 0.25s;
+}
+.hex.filled { background: var(--accent); color: var(--paper); }
+button.hex { border: 0; border-radius: 0; padding: 0; font: inherit; font-weight: 700; font-size: 1.15rem; cursor: pointer; }
+button.hex:hover { color: var(--paper); filter: brightness(1.08); }
+button.hex:not(.filled):hover { color: var(--ink); }
+button.hex:disabled { cursor: default; filter: none; }
+button.hex.used { opacity: 0.3; }
+button.hex.slot { background: color-mix(in srgb, var(--shade) 45%, transparent); }
+button.hex.slot.filled { background: var(--ink); color: var(--paper); }
+button.hex.slot.selected { background: var(--accent); color: var(--paper); }
+button.hex:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; clip-path: none; }
+.label { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 1.25rem 0 0.5rem; }
+.hint { color: var(--muted); font-size: 0.95rem; margin-top: 0.75rem !important; }
+.tools.small { margin-top: 0.25rem; }
+.result { margin-top: 0.75rem; font-size: 1.2rem; font-weight: 700; min-height: 1.6rem; }
+.result span { color: var(--accent); letter-spacing: 0.12em; }
+@media (prefers-reduced-motion: reduce) { .hex { transition: none; } }
+.status { margin-top: 0.75rem; color: var(--muted); min-height: 1.5rem; }
+
+.clues { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 960px) and (min-width: 600px) { .clues { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 599px) { .clues { grid-template-columns: 1fr; } }
+.clues h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.clues ol { list-style: none; margin: 0; padding: 0; }
+.clues li {
+  display: grid; grid-template-columns: 2rem 1fr; gap: 0.25rem;
+  padding: 0.35rem 0.4rem; margin: 0 -0.4rem;
+  cursor: pointer; border-radius: 4px;
+}
+.clues li .n { font-weight: 700; color: var(--accent); }
+.clues li.current { background: var(--word); }
+.clues li.done .t { color: var(--muted); }
+.clues li:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.tools { margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+button {
+  font: inherit; font-weight: 700;
+  color: var(--ink); background: transparent;
+  border: 1.5px solid var(--line); border-radius: 4px;
+  padding: 0.45rem 0.9rem; cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cell:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 0; z-index: 2; }
+footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Christmas Crossword 2026</h1>
+    <p class="intro">In the good tradition of Christmas newsletters from NHR@FAU, we again prepared a crossword puzzle for you to brood over. Good luck, and have fun!</p>
+  </header>
+
+  <div class="layout">
+    <section class="board" aria-label="Crossword grid">
+      <div class="current" id="current" aria-live="polite"></div>
+      <div class="gridscroll"><div class="grid" id="grid"></div></div>
+
+      <div class="meta">
+        <p>Unscramble the gray fields to find what a spade did for NHR@FAU in 2026, and what every PhD student claims their thesis is.</p>
+        <h2 class="label" id="pool-label">Gray letters</h2>
+        <div class="hexes" id="hexes" role="group" aria-labelledby="pool-label"></div>
+        <h2 class="label" id="word-label">Your solution word</h2>
+        <div class="hexes" id="slots" role="group" aria-labelledby="word-label"></div>
+        <p class="hint">Tap a gray letter to add it to your solution word. In your word, tap two letters to swap them, or tap one letter twice to put it back.</p>
+        <div class="tools small">
+          <button type="button" id="shuffle">Shuffle letters</button>
+          <button type="button" id="resetword">Reset word</button>
+        </div>
+        <div class="result" id="wordstatus" aria-live="polite"></div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="tools">
+        <button type="button" id="clear">Clear grid</button>
+      </div>
+    </section>
+
+    <section class="clues" aria-label="Clues">
+      <div>
+        <h2>Across</h2>
+        <ol id="across"></ol>
+      </div>
+      <div>
+        <h2>Down</h2>
+        <ol id="down"></ol>
+      </div>
+    </section>
+  </div>
+
+  <footer>Your entries are saved in this browser. Tap a cell twice to switch between across and down.</footer>
+</div>
+
+<script>
+const P = {"H": 16, "W": 17, "open": ["0,1", "0,5", "1,1", "1,5", "1,10", "1,13", "1,16", "2,1", "2,5", "2,7", "2,8", "2,9", "2,10", "2,11", "2,12", "2,13", "2,14", "2,16", "3,1", "3,5", "3,10", "3,13", "3,16", "4,0", "4,1", "4,2", "4,3", "4,4", "4,5", "4,8", "4,9", "4,10", "4,11", "4,12", "4,13", "4,14", "4,16", "5,1", "5,5", "5,10", "5,13", "5,16", "6,1", "6,10", "6,13", "6,16", "7,1", "7,5", "7,6", "7,7", "7,8", "7,9", "7,10", "7,11", "7,12", "7,14", "7,16", "8,1", "8,4", "8,8", "8,10", "8,12", "8,14", "8,16", "9,0", "9,1", "9,2", "9,3", "9,4", "9,5", "9,7", "9,8", "9,9", "9,10", "9,11", "9,12", "9,13", "9,14", "9,15", "9,16", "10,1", "10,4", "10,8", "10,12", "10,14", "11,4", "11,8", "11,10", "11,12", "11,14", "11,15", "11,16", "12,2", "12,3", "12,4", "12,5", "12,6", "12,7", "12,8", "12,9", "12,10", "12,11", "12,12", "12,13", "12,14", "13,4", "13,8", "13,10", "13,12", "13,14", "14,1", "14,2", "14,3", "14,4", "14,5", "14,6", "14,7", "14,9", "14,10", "14,11", "14,12", "14,13", "14,14", "14,15", "15,4", "15,14"], "numbers": {"0,1": 1, "0,5": 2, "1,10": 3, "1,13": 4, "1,16": 5, "2,7": 6, "4,0": 7, "4,8": 8, "7,5": 9, "7,8": 10, "7,12": 11, "7,14": 12, "8,4": 13, "9,0": 14, "9,7": 15, "11,10": 16, "11,14": 17, "12,2": 18, "14,1": 19, "14,9": 20}, "shade": ["4,2", "14,6", "13,10", "3,13", "5,16", "12,6", "13,12", "4,11", "9,13", "10,8", "11,14", "7,6", "0,5", "2,12"], "across": [{"n": 6, "clue": "The kind of attraction threads feel", "r": 2, "c": 7, "len": 8}, {"n": 7, "clue": "Retired in 2026 after almost ten years of service", "r": 4, "c": 0, "len": 6}, {"n": 8, "clue": "Banksy’s tool and Jacobi’s star", "r": 4, "c": 8, "len": 7}, {"n": 9, "clue": "Slow animal / fast team at Wuxi in 2026", "r": 7, "c": 5, "len": 8}, {"n": 14, "clue": "Part of SC26’s motto / rearranged, it unties", "r": 9, "c": 0, "len": 6}, {"n": 15, "clue": "Letting AI write code you never read", "r": 9, "c": 7, "len": 10}, {"n": 17, "clue": "When you need to raise the bar over the roofline", "r": 11, "c": 14, "len": 3}, {"n": 18, "clue": "When your LLM cites “Hager et al., 2031”", "r": 12, "c": 2, "len": 13}, {"n": 19, "clue": "SC host city with Argonne National Laboratory just down the road", "r": 14, "c": 1, "len": 7}, {"n": 20, "clue": "Superlinear is suspicious", "r": 14, "c": 9, "len": 7}], "down": [{"n": 1, "clue": "Hardware fortune-telling about memory accesses", "r": 0, "c": 1, "len": 11}, {"n": 2, "clue": "Popped in a microwave or launched on a GPU", "r": 0, "c": 5, "len": 6}, {"n": 3, "clue": "Top500 leader in 2026 whose name joins a row and a gleam", "r": 1, "c": 10, "len": 9}, {"n": 4, "clue": "Bringing the ‘un’ to uncoalesced accesses", "r": 1, "c": 13, "len": 6}, {"n": 5, "clue": "How can this take an LLM 45 minutes?", "r": 1, "c": 16, "len": 9}, {"n": 10, "clue": "Garching’s butter biscuit", "r": 7, "c": 8, "len": 7}, {"n": 11, "clue": "A model with a kink", "r": 7, "c": 12, "len": 8}, {"n": 12, "clue": "Add a print statement and it disappears", "r": 7, "c": 14, "len": 9}, {"n": 13, "clue": "Two ranks both saying “after you” at the door", "r": 8, "c": 4, "len": 8}, {"n": 16, "clue": "Scotty can’t give you more than this thread bundle", "r": 11, "c": 10, "len": 4}]};
+const KEY = "nhrfau-crossword-2026-v3";
+const openSet = new Set(P.open);
+const shadeSet = new Set(P.shade);
+const clues = [];
+P.across.forEach(c => clues.push({ ...c, dir: "A" }));
+P.down.forEach(c => clues.push({ ...c, dir: "D" }));
+clues.forEach(c => {
+  c.cells = [];
+  for (let i = 0; i < c.len; i++) c.cells.push(c.dir === "A" ? `${c.r},${c.c + i}` : `${c.r + i},${c.c}`);
+});
+
+let entries = {};
+try { entries = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { entries = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) {} }
+
+const gridEl = document.getElementById("grid");
+gridEl.style.setProperty("--cols", P.W);
+const inputs = {};
+for (let r = 0; r < P.H; r++) {
+  for (let c = 0; c < P.W; c++) {
+    const k = `${r},${c}`;
+    const div = document.createElement("div");
+    div.className = "cell";
+    if (openSet.has(k)) {
+      if (shadeSet.has(k)) div.classList.add("shade");
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 2;
+      inp.autocomplete = "off";
+      inp.autocapitalize = "characters";
+      inp.spellcheck = false;
+      inp.dataset.k = k;
+      inp.value = entries[k] || "";
+      const labels = clues.filter(cl => cl.cells.includes(k)).map(cl => `${cl.n} ${cl.dir === "A" ? "across" : "down"}`);
+      inp.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}, ${labels.join(" and ")}${shadeSet.has(k) ? ", gray field" : ""}`);
+      div.appendChild(inp);
+      if (P.numbers[k]) {
+        const n = document.createElement("span");
+        n.className = "num";
+        n.textContent = P.numbers[k];
+        div.appendChild(n);
+      }
+      inputs[k] = inp;
+    } else {
+      div.setAttribute("aria-hidden", "true");
+    }
+    gridEl.appendChild(div);
+  }
+}
+
+const lists = { A: document.getElementById("across"), D: document.getElementById("down") };
+clues.forEach(c => {
+  const li = document.createElement("li");
+  li.tabIndex = 0;
+  li.innerHTML = `<span class="n">${c.n}</span><span class="t"></span>`;
+  li.querySelector(".t").textContent = c.clue;
+  li.addEventListener("click", () => selectClue(c));
+  li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectClue(c); } });
+  c.li = li;
+  lists[c.dir].appendChild(li);
+});
+
+const hexEl = document.getElementById("hexes");
+const shadeOrder = [...P.shade].sort((a, b) => {
+  const [ar, ac] = a.split(",").map(Number), [br, bc] = b.split(",").map(Number);
+  return ar - br || ac - bc;
+});
+const slotEl = document.getElementById("slots");
+const WKEY = KEY + "-word";
+let poolOrder = shadeOrder.map((_, i) => i);
+let word = [];
+let sel = null;
+try {
+  const w = JSON.parse(localStorage.getItem(WKEY) || "null");
+  if (w && Array.isArray(w.poolOrder) && w.poolOrder.length === shadeOrder.length) poolOrder = w.poolOrder;
+  if (w && Array.isArray(w.word)) word = w.word.filter(i => Number.isInteger(i) && i >= 0 && i < shadeOrder.length);
+} catch (e) {}
+function saveWord() { try { localStorage.setItem(WKEY, JSON.stringify({ poolOrder, word })); } catch (e) {} }
+const letterOf = i => entries[shadeOrder[i]] || "";
+const poolBtns = poolOrder.map(() => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "hex";
+  b.addEventListener("click", () => {
+    const i = Number(b.dataset.i);
+    if (word.includes(i) || !letterOf(i) || word.length >= shadeOrder.length) return;
+    word.push(i); sel = null; saveWord(); renderWord();
+  });
+  hexEl.appendChild(b);
+  return b;
+});
+const slotBtns = shadeOrder.map((_, s) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "hex slot";
+  b.addEventListener("click", () => {
+    if (s >= word.length) return;
+    if (sel === null) sel = s;
+    else if (sel === s) { word.splice(s, 1); sel = null; saveWord(); }
+    else { [word[sel], word[s]] = [word[s], word[sel]]; sel = null; saveWord(); }
+    renderWord();
+  });
+  slotEl.appendChild(b);
+  return b;
+});
+function renderWord() {
+  poolOrder.forEach((i, pos) => {
+    const b = poolBtns[pos], ch = letterOf(i), used = word.includes(i);
+    b.dataset.i = i;
+    b.textContent = ch;
+    b.classList.toggle("filled", !!ch);
+    b.classList.toggle("used", used);
+    b.disabled = used || !ch;
+    b.setAttribute("aria-label", ch ? `${ch}${used ? ", already in your word" : ", add to your word"}` : "Empty gray field");
+  });
+  slotBtns.forEach((b, s) => {
+    const ch = s < word.length ? letterOf(word[s]) : "";
+    b.textContent = ch;
+    b.classList.toggle("filled", s < word.length);
+    b.classList.toggle("selected", s === sel);
+    b.disabled = s >= word.length;
+    b.setAttribute("aria-label", s < word.length ? `Position ${s + 1}: ${ch || "empty field"}${s === sel ? ", selected: tap another letter to swap, or tap again to remove" : ", tap to select"}` : `Position ${s + 1}, empty`);
+  });
+  const ws = document.getElementById("wordstatus");
+  if (word.length === shadeOrder.length) {
+    ws.innerHTML = "Your solution word: <span></span>";
+    ws.querySelector("span").textContent = word.map(letterOf).join("");
+  } else ws.textContent = "";
+}
+document.getElementById("shuffle").addEventListener("click", () => {
+  for (let j = poolOrder.length - 1; j > 0; j--) {
+    const r = Math.floor(Math.random() * (j + 1));
+    [poolOrder[j], poolOrder[r]] = [poolOrder[r], poolOrder[j]];
+  }
+  saveWord(); renderWord();
+});
+document.getElementById("resetword").addEventListener("click", () => { word = []; sel = null; saveWord(); renderWord(); });
+
+let cur = null, dir = "A";
+function clueFor(k, d) { return clues.find(c => c.dir === d && c.cells.includes(k)); }
+function currentClue() { return cur ? (clueFor(cur, dir) || clueFor(cur, dir === "A" ? "D" : "A")) : null; }
+
+function render() {
+  const cl = currentClue();
+  const wordCells = new Set(cl ? cl.cells : []);
+  for (const k in inputs) {
+    const cell = inputs[k].parentElement;
+    cell.classList.toggle("inword", wordCells.has(k));
+    cell.classList.toggle("active", k === cur);
+  }
+  clues.forEach(c => {
+    c.li.classList.toggle("current", c === cl);
+    c.li.classList.toggle("done", c.cells.every(k => entries[k]));
+  });
+  document.getElementById("current").innerHTML = cl
+    ? `<b>${cl.n} ${cl.dir === "A" ? "Across" : "Down"}</b><span></span>` : "";
+  if (cl) document.querySelector("#current span").textContent = cl.clue;
+  renderWord();
+  const filled = P.open.filter(k => entries[k]).length;
+  document.getElementById("status").textContent = filled === P.open.length
+    ? "Grid complete. Now unscramble the gray letters into your solution word."
+    : `${filled} of ${P.open.length} fields filled`;
+}
+
+function focusCell(k) {
+  cur = k;
+  if (!clueFor(k, dir)) dir = dir === "A" ? "D" : "A";
+  inputs[k].focus({ preventScroll: false });
+  render();
+}
+function selectClue(c) { dir = c.dir; focusCell(c.cells.find(k => !entries[k]) || c.cells[0]); }
+
+function step(k, dr, dc) {
+  let [r, c] = k.split(",").map(Number);
+  while (true) {
+    r += dr; c += dc;
+    if (r < 0 || c < 0 || r >= P.H || c >= P.W) return null;
+    const n = `${r},${c}`;
+    if (openSet.has(n)) return n;
+  }
+}
+function nextInWord(k, back) {
+  const cl = currentClue(); if (!cl) return null;
+  const i = cl.cells.indexOf(k) + (back ? -1 : 1);
+  return cl.cells[i] || null;
+}
+function setLetter(k, ch) {
+  if (ch) entries[k] = ch; else delete entries[k];
+  inputs[k].value = ch || "";
+  save();
+}
+function moveClue(delta) {
+  const cl = currentClue();
+  let i = clues.indexOf(cl) + delta;
+  i = (i + clues.length) % clues.length;
+  selectClue(clues[i]);
+}
+
+for (const k in inputs) {
+  const inp = inputs[k];
+  inp.addEventListener("mousedown", e => {
+    if (cur === k && document.activeElement === inp) {
+      e.preventDefault();
+      const other = dir === "A" ? "D" : "A";
+      if (clueFor(k, other)) { dir = other; render(); }
+    }
+  });
+  inp.addEventListener("focus", () => { if (cur !== k) { cur = k; if (!clueFor(k, dir)) dir = dir === "A" ? "D" : "A"; render(); } });
+  inp.addEventListener("input", () => {
+    const v = inp.value.replace(/[^a-zA-ZäöüÄÖÜ]/g, "").slice(-1).toUpperCase();
+    setLetter(k, v);
+    if (v) { const n = nextInWord(k); if (n) focusCell(n); else render(); }
+    else render();
+  });
+  inp.addEventListener("keydown", e => {
+    const map = { ArrowLeft: [0, -1, "A"], ArrowRight: [0, 1, "A"], ArrowUp: [-1, 0, "D"], ArrowDown: [1, 0, "D"] };
+    if (map[e.key]) {
+      e.preventDefault();
+      const [dr, dc, d] = map[e.key];
+      if (dir !== d && clueFor(k, d)) { dir = d; render(); return; }
+      const n = step(k, dr, dc); if (n) focusCell(n);
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      if (entries[k]) { setLetter(k, ""); render(); }
+      else { const p = nextInWord(k, true); if (p) { setLetter(p, ""); focusCell(p); } }
+    } else if (e.key === "Delete") {
+      e.preventDefault(); setLetter(k, ""); render();
+    } else if (e.key === "Tab") {
+      e.preventDefault(); moveClue(e.shiftKey ? -1 : 1);
+    } else if (e.key === " ") {
+      e.preventDefault();
+      const other = dir === "A" ? "D" : "A";
+      if (clueFor(k, other)) { dir = other; render(); }
+    } else if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      setLetter(k, e.key.toUpperCase());
+      const n = nextInWord(k); if (n) focusCell(n); else render();
+    }
+  });
+}
+
+const clearBtn = document.getElementById("clear");
+let armed = false;
+clearBtn.addEventListener("click", () => {
+  if (!armed) { armed = true; clearBtn.textContent = "Click again to clear"; setTimeout(() => { armed = false; clearBtn.textContent = "Clear grid"; }, 3000); return; }
+  armed = false; clearBtn.textContent = "Clear grid";
+  for (const k in inputs) setLetter(k, "");
+  word = []; sel = null; saveWord();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
